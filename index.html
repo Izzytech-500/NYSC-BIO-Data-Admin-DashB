@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYSC Blog Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #006400;
+            --secondary: #8B4513;
+            --accent: #FFD700;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--dark);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--primary);
+            text-align: center;
+        }
+        
+        .sidebar-menu {
+            padding: 10px 0;
+        }
+        
+        .sidebar-menu .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu .nav-link:hover,
+        .sidebar-menu .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+        
+        .sidebar-menu .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .topbar {
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 5px;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-card .label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .stat-card .icon {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        /* Tables */
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admin-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .admin-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Forms */
+        .form-section {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .form-title {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: #005000;
+            border-color: #005000;
+        }
+        
+        .btn-action {
+            padding: 5px 10px;
+            margin: 0 3px;
+            font-size: 0.875rem;
+        }
+        
+        /* Charts placeholder */
+        .chart-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #6c757d;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                text-align: center;
+            }
+            
+            .sidebar .menu-text {
+                display: none;
+            }
+            
+            .sidebar-menu .nav-link i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .sidebar-header h3 {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Sample data
+        const usersData = [
+            { id: 1, name: 'Joseph Unomieta', role: 'President', email: 'joseph@nysc.com', status: 'Active' },
+            { id: 2, name: 'Miracle Okonkwo', role: 'Vice President', email: 'miracle@nysc.com', status: 'Active' },
+            { id: 3, name: 'Precious Bello', role: 'Secretary', email: 'precious@nysc.com', status: 'Active' },
+            { id: 4, name: 'Glory essien', role: 'Treasurer', email: 'Glory@nysc.com', status: 'Inactive' }
+        ];
+
+        const postsData = [
+            { id: 1, title: 'Community Development Service', category: 'Event', date: '2023-10-15', status: 'Published' },
+            { id: 2, title: 'NYSC Orientation Camp Update', category: 'News', date: '2023-10-10', status: 'Published' },
+            { id: 3, title: 'Skills Acquisition Training', category: 'Event', date: '2023-10-05', status: 'Draft' },
+            { id: 4, title: 'Monthly CDS Report', category: 'News', date: '2023-09-28', status: 'Published' }
+        ];
+
+        const resourcesData = [
+            { id: 1, title: 'NYSC Handbook', type: 'PDF', downloads: 125, status: 'Published' },
+            { id: 2, title: 'Orientation Guide', type: 'Video', downloads: 87, status: 'Published' },
+            { id: 3, title: 'CDS Projects Guide', type: 'PDF', downloads: 64, status: 'Draft' },
+            { id: 4, title: 'NYSC Act', type: 'PDF', downloads: 203, status: 'Published' }
+        ];
+
+        // Sidebar Component
+        const Sidebar = ({ activeTab, setActiveTab }) => {
+            return (
+                <div className="sidebar">
+                    <div className="sidebar-header">
+                        <h3><i className="fas fa-flag"></i> NYSC Admin</h3>
+                    </div>
+                    <div className="sidebar-menu">
+                        <nav className="nav flex-column">
+                            <a className={`nav-link ${activeTab === 'dashboard' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('dashboard')}>
+                                <i className="fas fa-tachometer-alt"></i> <span className="menu-text">Dashboard</span>
+                            </a>
+                            <a className={`nav-link ${activeTab === 'excos' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('excos')}>
+                                <i className="fas fa-users"></i> <span className="menu-text">Excos</span>
+                            </a>
+                            <a className={`nav-link ${activeTab === 'developers' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('developers')}>
+                                <i className="fas fa-code"></i> <span className="menu-text">Developers</span>
+                            </a>
+                            <a className={`nav-link ${activeTab === 'posts' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('posts')}>
+                                <i className="fas fa-newspaper"></i> <span className="menu-text">Posts</span>
+                            </a>
+                            <a className={`nav-link ${activeTab === 'events' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('events')}>
+                                <i className="fas fa-calendar-alt"></i> <span className="menu-text">Events</span>
+                            </a>
+                            <a className={`nav-link ${activeTab === 'resources' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('resources')}>
+                                <i className="fas fa-file-alt"></i> <span className="menu-text">Resources</span>
+                            </a>
+                            <a className={`nav-link ${activeTab === 'settings' ? 'active' : ''}`} href="#!" onClick={() => setActiveTab('settings')}>
+                                <i className="fas fa-cog"></i> <span className="menu-text">Settings</span>
+                            </a>
+                            <a className="nav-link" href="#!">
+                                <i className="fas fa-sign-out-alt"></i> <span className="menu-text">Logout</span>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            );
+        };
+
+        // Topbar Component
+        const Topbar = () => {
+            return (
+                <div className="topbar">
+                    <div>
+                        <h4>NYSC Blog Admin Dashboard</h4>
+                    </div>
+                    <div className="d-flex align-items-center">
+                        <div className="me-3">
+                            <i className="fas fa-bell text-muted"></i>
+                        </div>
+                        <div className="me-3">
+                            <i className="fas fa-envelope text-muted"></i>
+                        </div>
+                        <div>
+                            <img src="https://randomuser.me/api/portraits/men/41.jpg" alt="Admin" className="rounded-circle" width="40" height="40" />
+                            <span className="ms-2">Admin User</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Component
+        const Dashboard = () => {
+            return (
+                <div>
+                    <div className="row">
+                        <div className="col-md-3">
+                            <div className="dashboard-card stat-card">
+                                <div className="icon">
+                                    <i className="fas fa-users"></i>
+                                </div>
+                                <div className="number">8</div>
+                                <div className="label">Excos Members</div>
+                            </div>
+                        </div>
+                        <div className="col-md-3">
+                            <div className="dashboard-card stat-card">
+                                <div className="icon">
+                                    <i className="fas fa-newspaper"></i>
+                                </div>
+                                <div className="number">42</div>
+                                <div className="label">Blog Posts</div>
+                            </div>
+                        </div>
+                        <div className="col-md-3">
+                            <div className="dashboard-card stat-card">
+                                <div className="icon">
+                                    <i className="fas fa-calendar-alt"></i>
+                                </div>
+                                <div className="number">15</div>
+                                <div className="label">Upcoming Events</div>
+                            </div>
+                        </div>
+                        <div className="col-md-3">
+                            <div className="dashboard-card stat-card">
+                                <div className="icon">
+                                    <i className="fas fa-file-download"></i>
+                                </div>
+                                <div className="number">1,254</div>
+                                <div className="label">Resource Downloads</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="row mt-4">
+                        <div className="col-md-8">
+                            <div className="chart-container">
+                                <div>
+                                    <i className="fas fa-chart-line fa-3x mb-3"></i>
+                                    <p>Visitor Statistics Chart</p>
+                                    <p className="small">(Would show analytics data here)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-md-4">
+                            <div className="dashboard-card">
+                                <h5>Recent Activity</h5>
+                                <ul className="list-group list-group-flush">
+                                    <li className="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>New event added</span>
+                                        <small className="text-muted">2h ago</small>
+                                    </li>
+                                    <li className="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>User registered</span>
+                                        <small className="text-muted">5h ago</small>
+                                    </li>
+                                    <li className="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Blog post published</span>
+                                        <small className="text-muted">Yesterday</small>
+                                    </li>
+                                    <li className="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Resource updated</span>
+                                        <small className="text-muted">2 days ago</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // User Management Component
+        const UserManagement = ({ title, data }) => {
+            return (
+                <div>
+                    <div className="d-flex justify-content-between align-items-center mb-4">
+                        <h4>{title}</h4>
+                        <button className="btn btn-primary">
+                            <i className="fas fa-plus"></i> Add New
+                        </button>
+                    </div>
+                    
+                    <div className="table-container">
+                        <table className="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.map(user => (
+                                    <tr key={user.id}>
+                                        <td>{user.name}</td>
+                                        <td>{user.role}</td>
+                                        <td>{user.email}</td>
+                                        <td>
+                                            <span className={`badge ${user.status === 'Active' ? 'bg-success' : 'bg-secondary'}`}>
+                                                {user.status}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button className="btn btn-sm btn-primary btn-action">
+                                                <i className="fas fa-edit"></i>
+                                            </button>
+                                            <button className="btn btn-sm btn-danger btn-action">
+                                                <i className="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // Content Management Component
+        const ContentManagement = ({ title, data, columns }) => {
+            return (
+                <div>
+                    <div className="d-flex justify-content-between align-items-center mb-4">
+                        <h4>{title}</h4>
+                        <button className="btn btn-primary">
+                            <i className="fas fa-plus"></i> Add New
+                        </button>
+                    </div>
+                    
+                    <div className="table-container">
+                        <table className="admin-table">
+                            <thead>
+                                <tr>
+                                    {columns.map(col => (
+                                        <th key={col}>{col}</th>
+                                    ))}
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.map(item => (
+                                    <tr key={item.id}>
+                                        {columns.map(col => (
+                                            <td key={col}>
+                                                {col === 'status' ? (
+                                                    <span className={`badge ${item[col] === 'Published' ? 'bg-success' : 'bg-warning'}`}>
+                                                        {item[col]}
+                                                    </span>
+                                                ) : (
+                                                    item[col.toLowerCase()]
+                                                )}
+                                            </td>
+                                        ))}
+                                        <td>
+                                            <button className="btn btn-sm btn-primary btn-action">
+                                                <i className="fas fa-edit"></i>
+                                            </button>
+                                            <button className="btn btn-sm btn-danger btn-action">
+                                                <i className="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // Settings Component
+        const Settings = () => {
+            return (
+                <div className="row">
+                    <div className="col-md-6">
+                        <div className="form-section">
+                            <h5 className="form-title">General Settings</h5>
+                            <div className="mb-3">
+                                <label className="form-label">Site Title</label>
+                                <input type="text" className="form-control" value="NYSC Blog" />
+                            </div>
+                            <div className="mb-3">
+                                <label className="form-label">Site Description</label>
+                                <textarea className="form-control" rows="3">National Youth Service Corps Blog</textarea>
+                            </div>
+                            <div className="mb-3">
+                                <label className="form-label">Admin Email</label>
+                                <input type="email" className="form-control" value="admin@nyscblog.com" />
+                            </div>
+                            <button className="btn btn-primary">Save Settings</button>
+                        </div>
+                    </div>
+                    <div className="col-md-6">
+                        <div className="form-section">
+                            <h5 className="form-title">User Permissions</h5>
+                            <div className="form-check mb-3">
+                                <input className="form-check-input" type="checkbox" id="allowRegistrations" checked />
+                                <label className="form-check-label" htmlFor="allowRegistrations">
+                                    Allow new user registrations
+                                </label>
+                            </div>
+                            <div className="form-check mb-3">
+                                <input className="form-check-input" type="checkbox" id="commentsApproval" checked />
+                                <label className="form-check-label" htmlFor="commentsApproval">
+                                    Require comments approval
+                                </label>
+                            </div>
+                            <div className="form-check mb-3">
+                                <input className="form-check-input" type="checkbox" id="emailNotifications" checked />
+                                <label className="form-check-label" htmlFor="emailNotifications">
+                                    Enable email notifications
+                                </label>
+                            </div>
+                            <button className="btn btn-primary">Save Permissions</button>
+                        </div>
+                        
+                        <div className="form-section mt-4">
+                            <h5 className="form-title">System Information</h5>
+                            <div className="mb-2">
+                                <strong>Version:</strong> NYSC Blog v2.1.0
+                            </div>
+                            <div className="mb-2">
+                                <strong>Last Update:</strong> October 15, 2025
+                            </div>
+                            <div className="mb-2">
+                                <strong>Server:</strong> Apache/2.4.41 (Ubuntu)
+                            </div>
+                            <div className="mb-2">
+                                <strong>PHP Version:</strong> 8.1.2
+                            </div>
+                            <button className="btn btn-outline-primary mt-2">
+                                Check for Updates
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main Admin Component
+        const AdminDashboard = () => {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            
+            const renderContent = () => {
+                switch(activeTab) {
+                    case 'dashboard':
+                        return <Dashboard />;
+                    case 'excos':
+                        return <UserManagement title="Excos Management" data={usersData} />;
+                    case 'developers':
+                        return <UserManagement title="Developers Management" data={usersData} />;
+                    case 'posts':
+                        return <ContentManagement 
+                            title="Posts Management" 
+                            data={postsData} 
+                            columns={['Title', 'Category', 'Date', 'Status']} 
+                        />;
+                    case 'events':
+                        return <ContentManagement 
+                            title="Events Management" 
+                            data={postsData} 
+                            columns={['Title', 'Category', 'Date', 'Status']} 
+                        />;
+                    case 'resources':
+                        return <ContentManagement 
+                            title="Resources Management" 
+                            data={resourcesData} 
+                            columns={['Title', 'Type', 'Downloads', 'Status']} 
+                        />;
+                    case 'settings':
+                        return <Settings />;
+                    default:
+                        return <Dashboard />;
+                }
+            };
+            
+            return (
+                <div className="dashboard-container">
+                    <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+                    <div className="main-content">
+                        <Topbar />
+                        {renderContent()}
+                    </div>
+                </div>
+            );
+        };
+
+        // Render the application
+        ReactDOM.render(<AdminDashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>
